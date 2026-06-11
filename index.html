@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ケアマネ試験対策</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap');
+
+  :root {
+    --ink: #1a1a2e;
+    --paper: #f7f4ef;
+    --accent: #2d6a4f;
+    --accent-light: #d8f3dc;
+    --wrong: #c0392b;
+    --wrong-light: #fdecea;
+    --gold: #b5883e;
+    --muted: #7a7a8a;
+    --border: #ddd9d0;
+    --card: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* Header */
+  header {
+    background: var(--ink);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--gold);
+  }
+  header h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  header .sub {
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    margin-top: 2px;
+  }
+  .stats-bar {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: #ccc;
+  }
+  .stats-bar span strong {
+    color: #fff;
+    font-size: 16px;
+  }
+
+  /* Main layout */
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  /* Screen management */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Menu screen */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .menu-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .menu-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(45,106,79,0.12);
+  }
+  .menu-card.all { grid-column: 1/-1; border-color: var(--accent); }
+  .menu-card .icon { font-size: 28px; margin-bottom: 8px; }
+  .menu-card .label { font-weight: 700; font-size: 14px; }
+  .menu-card .count { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .menu-card .accuracy {
+    font-size: 11px;
+    margin-top: 6px;
+    font-weight: 700;
+  }
+  .menu-card .accuracy.good { color: var(--accent); }
+  .menu-card .accuracy.bad { color: var(--wrong); }
+
+  .review-btn {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 14px;
+    background: var(--wrong-light);
+    border: 1px solid var(--wrong);
+    border-radius: 12px;
+    color: var(--wrong);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .review-btn:hover { background: var(--wrong); color: #fff; }
+  .review-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Quiz screen */
+  .progress-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s ease;
+    border-radius: 99px;
+  }
+  .progress-text {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .category-tag {
+    display: inline-block;
+    background: var(--ink);
+    color: #fff;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-bottom: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  .question-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+  .question-year {
+    font-size: 11px;
+    color: var(--gold);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .question-text {
+    font-size: 15px;
+    line-height: 1.8;
+    font-weight: 500;
+  }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .choice-btn {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1.6;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: all 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: var(--ink);
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .choice-btn:disabled { cursor: default; }
+  .choice-btn .num {
+    background: var(--border);
+    color: var(--muted);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.15s;
+  }
+  .choice-btn.correct {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .choice-btn.correct .num {
+    background: var(--accent);
+    color: #fff;
+  }
+  .choice-btn.wrong {
+    border-color: var(--wrong);
+    background: var(--wrong-light);
+  }
+  .choice-btn.wrong .num {
+    background: var(--wrong);
+    color: #fff;
+  }
+
+  /* Result feedback */
+  .feedback {
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct {
+    background: var(--accent-light);
+    border-left: 4px solid var(--accent);
+  }
+  .feedback.wrong {
+    background: var(--wrong-light);
+    border-left: 4px solid var(--wrong);
+  }
+  .feedback-header {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+  .feedback.correct .feedback-header { color: var(--accent); }
+  .feedback.wrong .feedback-header { color: var(--wrong); }
+  .feedback-body {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #333;
+  }
+
+  .btn-next {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: background 0.2s;
+    display: none;
+  }
+  .btn-next.show { display: block; }
+  .btn-next:hover { background: #1e4d37; }
+
+  .btn-back {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    margin-top: 10px;
+    transition: all 0.2s;
+  }
+  .btn-back:hover { border-color: var(--muted); color: var(--ink); }
+
+  /* Result screen */
+  .result-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 4px solid var(--accent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 32px auto 24px;
+    box-shadow: 0 4px 24px rgba(45,106,79,0.15);
+  }
+  .result-circle .pct {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    font-family: 'Noto Serif JP', serif;
+  }
+  .result-circle .label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .result-msg {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .result-sub {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+  .result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .btn-primary {
+    padding: 14px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { background: #1e4d37; }
+  .btn-secondary {
+    padding: 13px;
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Menu title */
+  .menu-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .menu-sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Separator */
+  .sep {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 20px 0;
+  }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>ケアマネ試験対策</h1>
+    <div class="sub">介護支援専門員 実力チェック</div>
+  </div>
+  <div class="stats-bar" id="headerStats">
+    <div><strong id="hTotal">0</strong><br>問解答</div>
+    <div><strong id="hAcc">-</strong><br>正答率</div>
+  </div>
+</header>
+
+<main>
+  <!-- Menu Screen -->
+  <div class="screen active" id="screenMenu">
+    <p class="menu-title">分野を選んで演習</p>
+    <p class="menu-sub">各分野の正答率が記録されます</p>
+    <div class="menu-grid" id="menuGrid"></div>
+    <hr class="sep">
+    <button class="review-btn" id="reviewBtn">
+      🔁 間違えた問題だけ再演習
+    </button>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div class="screen" id="screenQuiz">
+    <div class="progress-area">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <span class="progress-text" id="progressText">1 / 10</span>
+    </div>
+    <div class="category-tag" id="quizCatTag">介護支援</div>
+    <div class="question-card">
+      <div class="question-year" id="qYear"></div>
+      <div class="question-text" id="qText"></div>
+    </div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback">
+      <div class="feedback-header" id="feedbackHeader"></div>
+      <div class="feedback-body" id="feedbackBody"></div>
+    </div>
+    <button class="btn-next" id="btnNext">次の問題へ →</button>
+    <button class="btn-back" id="btnBack">← メニューに戻る</button>
+  </div>
+
+  <!-- Result Screen -->
+  <div class="screen" id="screenResult">
+    <div class="result-circle">
+      <div class="pct" id="resultPct">0%</div>
+      <div class="label">正答率</div>
+    </div>
+    <div class="result-msg" id="resultMsg"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div class="result-actions">
+      <button class="btn-primary" id="btnRetry">もう一度この分野を演習</button>
+      <button class="btn-secondary" id="btnReviewResult">間違えた問題だけ復習</button>
+      <button class="btn-secondary" id="btnMenu">← 分野選択に戻る</button>
+    </div>
+  </div>
+</main>
+
+<script>
+// ========== 問題データ ==========
+const QUESTIONS = [
+  // 介護支援分野
+  {
+    id: 1, cat: '介護支援', year: '第26回（2023年）',
+    q: '介護保険法における要介護認定に関する記述として正しいものはどれか。',
+    choices: [
+      '要介護認定の申請は、被保険者本人のみが行うことができる。',
+      '要介護認定の有効期間は、原則として12ヶ月である。',
+      '要支援認定と要介護認定は、同時に受けることができる。',
+      '市町村は、要介護認定を行うにあたり、主治医に意見書の提出を求めることができる。',
+      '要介護認定審査会の委員は、医師のみで構成される。'
+    ],
+    correct: 3,
+    explanation: '市町村は要介護認定を行う際、主治医（かかりつけ医）に意見書（主治医意見書）の提出を求めることができます。①申請は本人・家族・成年後見人・地域包括支援センター等も可能。②有効期間は原則6ヶ月（更新は12ヶ月が原則、最大48ヶ月）。③要支援と要介護は同時には認定されない。⑤認定審査会は保健・医療・福祉の学識経験者で構成。'
+  },
+  {
+    id: 2, cat: '介護支援', year: '第25回（2022年）',
+    q: '居宅介護支援に関する次の記述のうち、正しいものはどれか。',
+    choices: [
+      '居宅介護支援事業者は、利用者に対してサービス利用料を請求することができる。',
+      '介護支援専門員は、居宅サービス計画の原案に位置付けたサービス担当者に対し、担当者会議の開催を不要とすることができる。',
+      '居宅介護支援は、要介護1以上の者が利用できる。',
+      '介護支援専門員は、月に2回以上のモニタリング訪問が義務付けられている。',
+      '介護支援専門員1人あたりの担当件数の上限は、原則として40件である。'
+    ],
+    correct: 2,
+    explanation: '居宅介護支援は要介護1〜5の認定を受けた者が利用できます。①居宅介護支援の費用は全額保険給付のため、利用者負担はありません。②担当者会議の開催はやむを得ない場合を除き原則実施。④モニタリング訪問は少なくとも月1回実施が義務。⑤担当件数の上限は原則39件（以前は35件。2024年改正後は45件まで可能な条件もあり）。'
+  },
+  {
+    id: 3, cat: '介護支援', year: '第24回（2021年）',
+    q: 'ケアマネジメントの展開に関する次の記述のうち、適切なものはどれか。',
+    choices: [
+      'アセスメントは、利用者の自宅以外の場所でも行うことができる。',
+      'ケアプランの目標は、介護支援専門員が専門的見地から設定する。',
+      'サービス担当者会議は、利用者の同意を得れば開催を省略することができる。',
+      '居宅サービス計画は、利用者及び家族の同意を得た後にサービス担当者へ交付する。',
+      '個別サービス計画は、居宅介護支援事業者が作成する。'
+    ],
+    correct: 3,
+    explanation: '居宅サービス計画（ケアプラン）は、利用者及びその家族に説明し文書で同意を得た後、居宅サービス事業者等へ交付することが義務付けられています。①アセスメントは原則として利用者の居宅で行います。②目標は利用者・家族の意向を踏まえた本人目標が基本。③担当者会議の省略は、やむを得ない理由がある場合のみ（利用者同意だけでは不可）。⑤個別サービス計画は各サービス事業者が作成。'
+  },
+  {
+    id: 4, cat: '介護支援', year: '第23回（2020年）',
+    q: '介護保険制度の保険者及び被保険者に関する次の記述のうち、正しいものはどれか。',
+    choices: [
+      '介護保険の保険者は、都道府県である。',
+      '第1号被保険者は、65歳以上の者であって、所得にかかわらず介護保険料を納付する義務がある。',
+      '第2号被保険者は、40歳以上65歳未満の医療保険加入者であるが、生活保護受給者も含まれる。',
+      '第2号被保険者が介護保険のサービスを利用できるのは、加齢による心身の変化に起因する特定疾病により介護が必要となった場合に限られる。',
+      '被保険者が保険料を滞納した場合は、直ちに保険給付が停止される。'
+    ],
+    correct: 3,
+    explanation: '第2号被保険者（40〜64歳）がサービスを利用できるのは、特定疾病（16疾病、がん・関節リウマチ・認知症・脳血管疾患等）による場合のみです。①保険者は市町村及び特別区。②第1号被保険者は65歳以上で、所得に応じた保険料段階がある。③第2号被保険者は医療保険加入者のため、生活保護受給者（医療保険未加入）は含まれない。⑤保険料滞納でいきなり停止ではなく、段階的な措置（給付の一時差し止め等）がある。'
+  },
+  // 保健医療分野
+  {
+    id: 5, cat: '保健医療', year: '第26回（2023年）',
+    q: '高齢者の疾患と症状に関する次の記述のうち、正しいものはどれか。',
+    choices: [
+      '高齢者の肺炎は、典型的な症状（発熱・咳・痰）を必ず呈する。',
+      '脱水症は、口渇感が強く現れるため、自覚しやすい。',
+      '高齢者の骨折は、転倒によるものが多く、大腿骨頸部骨折が最も多い。',
+      '認知症を有する高齢者は、痛みを感じにくいため、骨折時に疼痛を訴えない。',
+      '高齢者の糖尿病では、若年者に比べ低血糖症状が現れやすい。'
+    ],
+    correct: 2,
+    explanation: '高齢者の転倒による骨折では大腿骨頸部骨折が多く、寝たきりの原因にもなります。①高齢者の肺炎は非定型的なことが多く、発熱・咳がなく食欲低下や意識障害で気づかれることも。②高齢者は口渇感が低下しているため脱水を自覚しにくい。④認知症があっても痛みを感じる能力自体は保たれている（表現できないことがある）。⑤低血糖への反応は個人差があるが、高齢者は低血糖に気づきにくい（無自覚低血糖）傾向がある。'
+  },
+  {
+    id: 6, cat: '保健医療', year: '第25回（2022年）',
+    q: '訪問看護に関する次の記述のうち、正しいものはどれか。',
+    choices: [
+      '訪問看護ステーションは、都道府県知事の指定を受けなければならない。',
+      '医療保険による訪問看護は、要介護認定を受けている者は利用できない。',
+      '末期の悪性腫瘍の利用者は、介護保険ではなく医療保険による訪問看護が適用される。',
+      '訪問看護における看護師の業務は、診療の補助に限られる。',
+      '訪問看護の利用回数に制限はない。'
+    ],
+    correct: 2,
+    explanation: '末期の悪性腫瘍（がん）や厚生労働大臣が定める疾病等（ALS・多発性硬化症等）は、要介護認定を受けていても医療保険の訪問看護が優先されます。①訪問看護ステーションの指定は都道府県知事ではなく、市町村長（介護保険）・都道府県知事（医療保険）が行います。②要介護認定者も特定条件下では医療保険を利用できる。④看護師は療養上の世話と診療の補助の両方を行う。⑤介護保険の訪問看護は区分支給限度基準額内での利用。'
+  },
+  {
+    id: 7, cat: '保健医療', year: '第24回（2021年）',
+    q: '褥瘡（じょくそう）の予防と管理に関する次の記述のうち、正しいものはどれか。',
+    choices: [
+      '褥瘡は、骨突出部以外の部位には発生しない。',
+      '体位変換は、2時間ごとに行うことが推奨される。',
+      '栄養状態は褥瘡の発生リスクに関係しない。',
+      '褥瘡のある部位は、毎日洗浄してはならない。',
+      'マットレスを適切なものに変更しても、褥瘡予防には効果がない。'
+    ],
+    correct: 1,
+    explanation: '体位変換は、褥瘡予防の基本で2時間ごと（圧迫を分散させる）が推奨されていますが、低圧・高機能マットレス使用時は4時間まで延長可能な場合もあります。①褥瘡は骨突出部（仙骨・踵・大転子等）に多いが、他の部位にも発生しうる。③低栄養・低アルブミン血症は褥瘡リスクを高める重要な要因。④創部の洗浄は治癒促進のため適切に行う。⑤圧力分散マットレスは褥瘡予防に有効。'
+  },
+  // 福祉サービス分野
+  {
+    id: 8, cat: '福祉サービス', year: '第26回（2023年）',
+    q: '訪問介護（ホームヘルプサービス）に関する次の記述のうち、正しいものはどれか。',
+    choices: [
+      '訪問介護員（ホームヘルパー）は、医療行為を一切行うことができない。',
+      '生活援助は、利用者が一人暮らしの場合にのみ提供できる。',
+      '訪問介護では、利用者以外の家族の洗濯・掃除等を行うことができる。',
+      'サービス提供責任者は、訪問介護計画の作成とサービス提供の管理を行う。',
+      '要支援1・2の者は、訪問介護を利用することができない。'
+    ],
+    correct: 3,
+    explanation: 'サービス提供責任者（サ責）は、訪問介護計画の作成、利用申込みの調整、訪問介護員への指示・連絡調整・指導、居宅介護支援事業者との連携等を担います。①介護職員による一部の医療的ケア（喀痰吸引・経管栄養）は研修修了後に実施可能。②生活援助は同居家族がいる場合でも、家族が障害・疾病等で困難な場合は提供できる。③訪問介護の生活援助は利用者本人への支援に限られ、家族の分は原則対象外。⑤要支援1・2は介護予防訪問介護（総合事業）として市町村の事業で提供される。'
+  },
+  {
+    id: 9, cat: '福祉サービス', year: '第25回（2022年）',
+    q: '通所介護（デイサービス）に関する次の記述のうち、正しいものはどれか。',
+    choices: [
+      '通所介護は、要支援1・2の認定を受けた者も利用できる。',
+      '通所介護の提供時間は、1回あたり8時間を超えることができない。',
+      '通所介護には宿泊機能がない。',
+      '通所介護計画は、介護支援専門員が作成する。',
+      '通所介護の管理者は、社会福祉士でなければならない。'
+    ],
+    correct: 0,
+    explanation: '要支援1・2の方も「介護予防通所介護（デイサービス）」として通所型サービス（総合事業）を利用できます。②提供時間は7時間未満から9時間以上まで複数区分があり、8時間超も可能。③通所介護では、宿泊サービスを提供している「お泊まりデイ」もあるが、介護保険外サービス。④通所介護計画は通所介護事業所の管理者（または生活相談員等）が作成。⑤管理者の資格要件に社会福祉士の規定はなく、専らその職務に従事できる者とされる。'
+  },
+  {
+    id: 10, cat: '福祉サービス', year: '第24回（2021年）',
+    q: '施設サービスに関する次の記述のうち、正しいものはどれか。',
+    choices: [
+      '介護老人福祉施設（特別養護老人ホーム）は、要介護1以上の者が入所できる。',
+      '介護老人保健施設（老健）は、在宅復帰を目標としたリハビリテーション機能を持つ。',
+      '介護医療院は、介護老人保健施設と同一の機能を持つ施設である。',
+      '介護老人福祉施設では、医師を常勤で配置することが義務付けられている。',
+      '介護老人保健施設では、看取り介護を行うことができない。'
+    ],
+    correct: 1,
+    explanation: '介護老人保健施設（老健）は、病院から在宅への橋渡しを担い、医学的管理のもとリハビリを行い在宅復帰を目指す施設です。①特養は原則要介護3以上（2015年以降）。③介護医療院は長期療養が必要な重篤な方向けで、老健とは役割が異なる（慢性期医療と生活施設の機能を持つ）。④特養の医師は常勤ではなく非常勤（嘱託医）でよい。⑤老健でも看取り介護は実施できる。'
+  },
+  // 地域支援・制度
+  {
+    id: 11, cat: '地域支援', year: '第26回（2023年）',
+    q: '地域包括支援センターに関する次の記述のうち、正しいものはどれか。',
+    choices: [
+      '地域包括支援センターの設置主体は、都道府県に限られる。',
+      '地域包括支援センターには、社会福祉士、保健師、介護支援専門員を配置することとされている。',
+      '地域包括支援センターは、要介護認定の申請の代行を行うことができない。',
+      '包括的支援事業は、第2号被保険者も対象となる。',
+      '地域包括支援センターは、指定居宅介護支援事業所と兼務することができない。'
+    ],
+    correct: 1,
+    explanation: '地域包括支援センターには保健師（または地域ケア経験のある看護師）、社会福祉士、主任介護支援専門員の3職種が配置義務（旧規定では介護支援専門員とされていたが現在は主任CM）。①設置主体は市町村（委託可）。③要介護認定申請の代行は地域包括支援センターの業務として可能。④包括的支援事業は主に65歳以上の第1号被保険者が対象。⑤居宅介護支援事業所との兼務は、公正性確保のため制限があるが、一定条件下で可能な場合もある。'
+  },
+  {
+    id: 12, cat: '地域支援', year: '第25回（2022年）',
+    q: '成年後見制度に関する次の記述のうち、正しいものはどれか。',
+    choices: [
+      '法定後見制度には、後見・保佐・補助の3類型がある。',
+      '成年後見人は、被後見人の日常生活に関する法律行為を取り消すことができる。',
+      '任意後見制度は、判断能力が低下した後に本人が後見人を選ぶ制度である。',
+      '市町村長は、成年後見開始の審判の申立てを行うことができない。',
+      '成年後見人は、被後見人の介護を直接行う義務がある。'
+    ],
+    correct: 0,
+    explanation: '法定後見制度は判断能力の程度に応じて「後見（最も重度）」「保佐」「補助（最も軽度）」の3類型があります。②日常生活に関する行為（日用品の購入等）は取り消せない（本人の自律尊重）。③任意後見は判断能力があるうちに将来の後見人を自分で決める制度。④市町村長も申立て権者の一つ（本人・配偶者・4親等内親族がいない場合等）。⑤成年後見人は財産管理・法律行為の代理が役割で、身体介護の義務はない。'
+  },
+];
+
+// ========== 状態管理 ==========
+let state = {
+  history: JSON.parse(localStorage.getItem('cmHistory') || '{}'),
+  // history: { qId: { correct: bool }[] }
+  wrongIds: JSON.parse(localStorage.getItem('cmWrong') || '[]'),
+  currentQueue: [],
+  currentIndex: 0,
+  answered: false,
+  sessionResults: [],
+  currentCat: '',
+};
+
+function saveState() {
+  localStorage.setItem('cmHistory', JSON.stringify(state.history));
+  localStorage.setItem('cmWrong', JSON.stringify(state.wrongIds));
+}
+
+// ========== 統計 ==========
+function getStats(ids) {
+  let total = 0, correct = 0;
+  ids.forEach(id => {
+    const h = state.history[id];
+    if (h && h.length) {
+      total += h.length;
+      correct += h.filter(r => r).length;
+    }
+  });
+  return { total, correct, acc: total ? Math.round(correct / total * 100) : null };
+}
+
+function getTotalStats() {
+  return getStats(QUESTIONS.map(q => q.id));
+}
+
+// ========== メニュー構築 ==========
+const CATEGORIES = ['介護支援', '保健医療', '福祉サービス', '地域支援'];
+const CAT_ICONS = { '介護支援': '📋', '保健医療': '🏥', '福祉サービス': '🏠', '地域支援': '🌐' };
+
+function renderMenu() {
+  const grid = document.getElementById('menuGrid');
+  grid.innerHTML = '';
+
+  // 全分野
+  const allStats = getTotalStats();
+  const allCard = document.createElement('div');
+  allCard.className = 'menu-card all';
+  const allAcc = allStats.acc !== null ? `<div class="accuracy ${allStats.acc >= 60 ? 'good' : 'bad'}">正答率 ${allStats.acc}%（${allStats.correct}/${allStats.total}問）</div>` : '<div class="accuracy">未挑戦</div>';
+  allCard.innerHTML = `<div class="icon">🎓</div><div class="label">全分野ランダム演習</div><div class="count">${QUESTIONS.length}問</div>${allAcc}`;
+  allCard.onclick = () => startQuiz('全分野', QUESTIONS.map(q => q.id));
+  grid.appendChild(allCard);
+
+  CATEGORIES.forEach(cat => {
+    const qs = QUESTIONS.filter(q => q.cat === cat);
+    const stats = getStats(qs.map(q => q.id));
+    const card = document.createElement('div');
+    card.className = 'menu-card';
+    const accStr = stats.acc !== null
+      ? `<div class="accuracy ${stats.acc >= 60 ? 'good' : 'bad'}">正答率 ${stats.acc}%</div>`
+      : '<div class="accuracy" style="color:var(--muted)">未挑戦</div>';
+    card.innerHTML = `<div class="icon">${CAT_ICONS[cat]}</div><div class="label">${cat}</div><div class="count">${qs.length}問</div>${accStr}`;
+    card.onclick = () => startQuiz(cat, qs.map(q => q.id));
+    grid.appendChild(card);
+  });
+
+  // 復習ボタン
+  const reviewBtn = document.getElementById('reviewBtn');
+  reviewBtn.disabled = state.wrongIds.length === 0;
+  reviewBtn.textContent = state.wrongIds.length > 0
+    ? `🔁 間違えた問題だけ再演習（${state.wrongIds.length}問）`
+    : '🔁 間違えた問題なし（まず演習してみましょう）';
+  reviewBtn.onclick = () => {
+    if (state.wrongIds.length > 0) startQuiz('復習モード', [...state.wrongIds]);
+  };
+
+  // ヘッダー統計
+  const ts = getTotalStats();
+  document.getElementById('hTotal').textContent = ts.total;
+  document.getElementById('hAcc').textContent = ts.acc !== null ? ts.acc + '%' : '-';
+}
+
+// ========== クイズ開始 ==========
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz(cat, ids) {
+  state.currentCat = cat;
+  state.currentQueue = shuffle(ids);
+  state.currentIndex = 0;
+  state.sessionResults = [];
+  showScreen('screenQuiz');
+  renderQuestion();
+}
+
+// ========== 問題描画 ==========
+function renderQuestion() {
+  const id = state.currentQueue[state.currentIndex];
+  const q = QUESTIONS.find(x => x.id === id);
+  state.answered = false;
+
+  // Progress
+  const pct = (state.currentIndex / state.currentQueue.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${state.currentIndex + 1} / ${state.currentQueue.length}`;
+  document.getElementById('quizCatTag').textContent = state.currentCat === '全分野' || state.currentCat === '復習モード'
+    ? `${q.cat}` : state.currentCat;
+
+  document.getElementById('qYear').textContent = q.year;
+  document.getElementById('qText').textContent = q.q;
+
+  // Choices
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="num">${i + 1}</span><span>${c}</span>`;
+    btn.onclick = () => answer(i, q);
+    choicesEl.appendChild(btn);
+  });
+
+  // Reset
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  const btnNext = document.getElementById('btnNext');
+  btnNext.className = 'btn-next';
+}
+
+// ========== 回答処理 ==========
+function answer(selected, q) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const isCorrect = selected === q.correct;
+  const buttons = document.querySelectorAll('.choice-btn');
+
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.correct) btn.classList.add('correct');
+    else if (i === selected && !isCorrect) btn.classList.add('wrong');
+  });
+
+  // Feedback
+  const fb = document.getElementById('feedback');
+  fb.className = `feedback ${isCorrect ? 'correct' : 'wrong'} show`;
+  document.getElementById('feedbackHeader').textContent = isCorrect ? '✅ 正解！' : `❌ 不正解（正解は選択肢 ${q.correct + 1}）`;
+  document.getElementById('feedbackBody').textContent = q.explanation;
+
+  // 履歴更新
+  if (!state.history[q.id]) state.history[q.id] = [];
+  state.history[q.id].push(isCorrect);
+
+  // 不正解リスト更新
+  if (!isCorrect) {
+    if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+  } else {
+    // 直近で正解した場合は復習リストから除外
+    state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+  }
+  saveState();
+
+  state.sessionResults.push(isCorrect);
+
+  document.getElementById('btnNext').className = 'btn-next show';
+}
+
+// ========== 次へ ==========
+document.getElementById('btnNext').onclick = () => {
+  state.currentIndex++;
+  if (state.currentIndex >= state.currentQueue.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+};
+
+document.getElementById('btnBack').onclick = () => {
+  renderMenu();
+  showScreen('screenMenu');
+};
+
+// ========== 結果画面 ==========
+function showResult() {
+  const correct = state.sessionResults.filter(Boolean).length;
+  const total = state.sessionResults.length;
+  const pct = Math.round(correct / total * 100);
+
+  document.getElementById('resultPct').textContent = pct + '%';
+
+  let msg = '', sub = '';
+  if (pct >= 80) { msg = '素晴らしい！高い実力です 🎉'; sub = `${total}問中${correct}問正解。この調子で本試験も安心です。`; }
+  else if (pct >= 60) { msg = '合格ラインを超えています 👍'; sub = `${total}問中${correct}問正解。苦手分野を絞り込んで強化しましょう。`; }
+  else { msg = 'もう一度復習しましょう 💪'; sub = `${total}問中${correct}問正解。間違えた問題を繰り返し演習するのが近道です。`; }
+
+  document.getElementById('resultMsg').textContent = msg;
+  document.getElementById('resultSub').textContent = sub;
+
+  showScreen('screenResult');
+}
+
+document.getElementById('btnRetry').onclick = () => startQuiz(state.currentCat, state.currentQueue);
+document.getElementById('btnReviewResult').onclick = () => {
+  if (state.wrongIds.length > 0) startQuiz('復習モード', [...state.wrongIds]);
+  else { alert('間違えた問題はありません。'); }
+};
+document.getElementById('btnMenu').onclick = () => { renderMenu(); showScreen('screenMenu'); };
+
+// ========== 画面切替 ==========
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ========== 初期化 ==========
+renderMenu();
+</script>
+</body>
+</html>
